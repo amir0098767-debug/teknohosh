@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توپ دنبال‌کننده موس</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    height: 100vh;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    overflow: hidden;
+    cursor: none;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+  }
+  h1 {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 24px;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .ball {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffeb3b, #ff5722);
+    box-shadow: 0 0 20px rgba(255, 87, 34, 0.8), 0 0 40px rgba(255, 235, 59, 0.5);
+    pointer-events: none;
+    transition: transform 0.1s ease-out;
+    z-index: 5;
+  }
+  .ball.smooth {
+    transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .trail {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,235,59,0.6), rgba(255,87,34,0));
+    pointer-events: none;
+    z-index: 4;
+  }
+  .info {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 14px;
+    background: rgba(0,0,0,0.3);
+    padding: 8px 16px;
+    border-radius: 20px;
+    z-index: 10;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <h1>🏃 توپ دنبال‌کننده موس 🏃</h1>
+  <div class="ball" id="ball"></div>
+  <div class="info">موس را حرکت دهید!</div>
+
+<script>
+  const ball = document.getElementById('ball');
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let ballX = mouseX;
+  let ballY = mouseY;
+  const trails = [];
+  const maxTrails = 15;
+
+  // Update mouse position
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  // Touch support
+  document.addEventListener('touchmove', (e) => {
+    mouseX = e.touches[0].clientX;
+    mouseY = e.touches[0].clientY;
+  }, { passive: true });
+
+  function createTrail(x, y) {
+    const trail = document.createElement('div');
+    trail.className = 'trail';
+    trail.style.left = (x - 10) + 'px';
+    trail.style.top = (y - 10) + 'px';
+    document.body.appendChild(trail);
+    trails.push({ element: trail, opacity: 1 });
+    if (trails.length > maxTrails) {
+      const old = trails.shift();
+      old.element.remove();
+    }
+  }
+
+  function animate() {
+    // Smooth follow with easing
+    ballX += (mouseX - ballX) * 0.15;
+    ballY += (mouseY - ballY) * 0.15;
+
+    ball.style.transform = `translate(${ballX - 25}px, ${ballY - 25}px)`;
+
+    // Create trail
+    const dx = mouseX - ballX;
+    const dy = mouseY - ballY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 5) {
+      createTrail(ballX, ballY);
+    }
+
+    // Fade trails
+    trails.forEach((t, i) => {
+      t.opacity -= 0.04;
+      t.element.style.opacity = Math.max(0, t.opacity);
+      const scale = 1 - (trails.length - i) * 0.04;
+      t.element.style.transform = `scale(${Math.max(0.1, scale)})`;
+    });
+
+    // Remove fully faded trails
+    while (trails.length > 0 && trails[0].opacity <= 0) {
+      trails.shift().element.remove();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // Click effect - ball grows
+  document.addEventListener('click', () => {
+    ball.style.transition = 'transform 0.2s ease';
+    ball.style.transform += ' scale(1.5)';
+    setTimeout(() => {
+      ball.style.transition = '';
+    }, 200);
+  });
+
+  animate();
+</script>
+</body>
+</html>
