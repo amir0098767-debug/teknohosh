@@ -3,145 +3,800 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>توپ دنبال‌کننده موس</title>
+<title>پنل مدیریت ربات تلگرام</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    height: 100vh;
-    background: linear-gradient(135deg, #1e3c72, #2a5298);
-    overflow: hidden;
-    cursor: none;
     font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0f141f;
+    color: #e4e6eb;
+    min-height: 100vh;
   }
-  h1 {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #fff;
-    font-size: 24px;
-    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
-    z-index: 10;
-    pointer-events: none;
+  /* LOGIN */
+  .login-wrapper {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
   }
-  .ball {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffeb3b, #ff5722);
-    box-shadow: 0 0 20px rgba(255, 87, 34, 0.8), 0 0 40px rgba(255, 235, 59, 0.5);
-    pointer-events: none;
-    transition: transform 0.1s ease-out;
-    z-index: 5;
+  .login-box {
+    background: #1a1f2e; padding: 40px; border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5); width: 350px; text-align: center;
   }
-  .ball.smooth {
-    transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  .login-box h2 { color: #fff; margin-bottom: 20px; font-size: 22px; }
+  .login-box input {
+    width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #2a3142;
+    background: #0f141f; color: #fff; font-size: 16px; margin-bottom: 16px; text-align: center;
   }
-  .trail {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,235,59,0.6), rgba(255,87,34,0));
-    pointer-events: none;
-    z-index: 4;
+  .login-box input:focus { border-color: #4a90d9; outline: none; }
+  .login-box button {
+    width: 100%; padding: 12px; border-radius: 8px; border: none;
+    background: #4a90d9; color: #fff; font-size: 16px; cursor: pointer; font-weight: bold;
   }
-  .info {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #fff;
-    font-size: 14px;
-    background: rgba(0,0,0,0.3);
-    padding: 8px 16px;
-    border-radius: 20px;
-    z-index: 10;
-    pointer-events: none;
+  .login-box button:hover { background: #3a7bc8; }
+  .login-error { color: #ff6b6b; margin-top: 12px; font-size: 14px; min-height: 20px; }
+
+  /* PANEL */
+  .panel { display: none; min-height: 100vh; }
+  .header {
+    background: #1a1f2e; padding: 15px 20px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 2px solid #2a3142; position: sticky; top: 0; z-index: 100;
   }
+  .header h1 { color: #fff; font-size: 20px; }
+  .header .actions { display: flex; gap: 10px; }
+  .btn-logout {
+    background: #c0392b; color: #fff; border: none; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .btn-logout:hover { background: #a93226; }
+
+  .container { display: flex; }
+  .sidebar {
+    width: 250px; background: #1a1f2e; min-height: calc(100vh - 60px);
+    padding: 20px 10px; border-left: 2px solid #2a3142;
+  }
+  .nav-item {
+    padding: 12px 16px; margin-bottom: 5px; border-radius: 8px; cursor: pointer;
+    color: #a0a3b1; font-size: 14px; transition: all 0.2s;
+  }
+  .nav-item:hover { background: #2a3142; color: #fff; }
+  .nav-item.active { background: #4a90d9; color: #fff; }
+
+  .content { flex: 1; padding: 25px; max-width: 900px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section h2 { color: #fff; margin-bottom: 20px; font-size: 20px; border-bottom: 2px solid #2a3142; padding-bottom: 10px; }
+
+  .card {
+    background: #1a1f2e; padding: 20px; border-radius: 12px; margin-bottom: 20px;
+    border: 1px solid #2a3142;
+  }
+  .card h3 { color: #4a90d9; margin-bottom: 12px; font-size: 16px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; margin-bottom: 6px; color: #a0a3b1; font-size: 13px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #2a3142;
+    background: #0f141f; color: #fff; font-size: 14px; font-family: inherit;
+  }
+  .form-group textarea { min-height: 80px; resize: vertical; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: #4a90d9; outline: none;
+  }
+  .btn {
+    background: #4a90d9; color: #fff; border: none; padding: 10px 20px;
+    border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; margin: 2px;
+  }
+  .btn:hover { background: #3a7bc8; }
+  .btn-green { background: #27ae60; }
+  .btn-green:hover { background: #229954; }
+  .btn-red { background: #e74c3c; }
+  .btn-red:hover { background: #c0392b; }
+  .btn-orange { background: #f39c12; }
+  .btn-orange:hover { background: #d68910; }
+
+  .result {
+    background: #0f141f; padding: 15px; border-radius: 6px; margin-top: 12px;
+    border: 1px solid #2a3142; color: #8bc34a; font-family: monospace; font-size: 13px;
+    white-space: pre-wrap; max-height: 400px; overflow-y: auto; display: none;
+  }
+  .bot-info {
+    background: #0f141f; padding: 15px; border-radius: 8px; margin-top: 12px;
+    border: 1px solid #2a3142;
+  }
+  .bot-info-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2a3142; }
+  .bot-info-row:last-child { border: none; }
+  .bot-info-label { color: #a0a3b1; }
+  .bot-info-value { color: #fff; font-weight: bold; }
+
+  .updates-list { max-height: 500px; overflow-y: auto; }
+  .update-item {
+    background: #0f141f; padding: 12px; border-radius: 6px; margin-bottom: 8px;
+    border-right: 3px solid #4a90d9;
+  }
+  .update-item .from { color: #4a90d9; font-weight: bold; font-size: 13px; }
+  .update-item .text { color: #e4e6eb; margin-top: 4px; font-size: 14px; }
+  .update-item .actions { margin-top: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn-small { padding: 5px 10px; font-size: 12px; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px;
+    background: #27ae60; color: #fff; margin-right: 5px;
+  }
+  .badge.offline { background: #e74c3c; }
+  .info-text { color: #a0a3b1; font-size: 13px; line-height: 1.6; margin-top: 8px; }
+  .info-text code { background: #2a3142; padding: 2px 6px; border-radius: 4px; color: #f39c12; }
 </style>
 </head>
 <body>
-  <h1>🏃 توپ دنبال‌کننده موس 🏃</h1>
-  <div class="ball" id="ball"></div>
-  <div class="info">موس را حرکت دهید!</div>
+
+<!-- LOGIN PAGE -->
+<div class="login-wrapper" id="loginPage">
+  <div class="login-box">
+    <h2>🤖 پنل مدیریت ربات تلگرام</h2>
+    <input type="password" id="passwordInput" placeholder="رمز ورود" onkeypress="if(event.key==='Enter')checkPassword()">
+    <button onclick="checkPassword()">ورود</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- MAIN PANEL -->
+<div class="panel" id="mainPanel">
+  <div class="header">
+    <h1>🤖 پنل مدیریت ربات تلگرام</h1>
+    <div class="actions">
+      <span class="badge" id="botStatusBadge">غیرفعال</span>
+      <button class="btn-logout" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sidebar">
+      <div class="nav-item active" onclick="showSection('settings', this)">⚙️ تنظیمات ربات</div>
+      <div class="nav-item" onclick="showSection('info', this)">📊 اطلاعات ربات</div>
+      <div class="nav-item" onclick="showSection('messages', this)">💬 ارسال پیام</div>
+      <div class="nav-item" onclick="showSection('commands', this)">📋 دستورات</div>
+      <div class="nav-item" onclick="showSection('updates', this)">📥 صندوق پیام‌ها</div>
+      <div class="nav-item" onclick="showSection('webhook', this)">🔗 وب‌هوک</div>
+      <div class="nav-item" onclick="showSection('media', this)">📷 ارسال مدیا</div>
+      <div class="nav-item" onclick="showSection('groups', this)">👥 مدیریت گروه‌ها</div>
+      <div class="nav-item" onclick="showSection('broadcast', this)">📢 ارسال همگانی</div>
+      <div class="nav-item" onclick="showSection('auto', this)">🤖 پاسخ خودکار</div>
+    </div>
+
+    <div class="content">
+
+      <!-- SETTINGS SECTION -->
+      <div class="section active" id="settings">
+        <h2>⚙️ تنظیمات ربات</h2>
+        <div class="card">
+          <h3>توکن ربات (Bot API Token)</h3>
+          <div class="form-group">
+            <label>توکن ربات را از @BotFather بگیرید و اینجا وارد کنید</label>
+            <input type="text" id="botToken" placeholder="مثال: 123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
+          </div>
+          <button class="btn btn-green" onclick="saveToken()">💾 ذخیره توکن</button>
+          <button class="btn" onclick="loadBotInfo()">🔍 بررسی و اتصال ربات</button>
+          <div class="result" id="settingsResult"></div>
+          <div class="info-text">
+            برای دریافت توکن، به <code>@BotFather</code> در تلگرام بروید و دستور <code>/newbot</code> را بزنید.
+          </div>
+        </div>
+      </div>
+
+      <!-- BOT INFO SECTION -->
+      <div class="section" id="info">
+        <h2>📊 اطلاعات ربات</h2>
+        <div class="card">
+          <h3>اطلاعات کامل ربات</h3>
+          <button class="btn" onclick="loadBotInfo()">دریافت اطلاعات</button>
+          <div id="botInfoDisplay"></div>
+        </div>
+        <div class="card">
+          <h3>تغییر نام، توضیحات و درباره ربات</h3>
+          <div class="form-group">
+            <label>نام جدید ربات</label>
+            <input type="text" id="newBotName" placeholder="نام ربات">
+          </div>
+          <button class="btn btn-orange" onclick="setBotName()">📝 تنظیم نام</button>
+          <div class="form-group" style="margin-top:15px;">
+            <label>توضیحات ربات (Description)</label>
+            <textarea id="botDescription" placeholder="توضیحات ربات که در صفحه شروع دیده می‌شود"></textarea>
+          </div>
+          <button class="btn btn-orange" onclick="setBotDescription()">📝 تنظیم توضیحات</button>
+          <div class="form-group" style="margin-top:15px;">
+            <label>درباره ربات (About)</label>
+            <textarea id="botAbout" placeholder="متن درباره ربات"></textarea>
+          </div>
+          <button class="btn btn-orange" onclick="setBotAbout()">📝 تنظیم درباره</button>
+          <div class="result" id="infoResult"></div>
+        </div>
+      </div>
+
+      <!-- MESSAGES SECTION -->
+      <div class="section" id="messages">
+        <h2>💬 ارسال پیام</h2>
+        <div class="card">
+          <h3>ارسال پیام متنی</h3>
+          <div class="form-group">
+            <label>شناسه چت (Chat ID) - کاربر یا گروه</label>
+            <input type="text" id="msgChatId" placeholder="مثال: 123456789 یا @channelname">
+          </div>
+          <div class="form-group">
+            <label>متن پیام</label>
+            <textarea id="msgText" placeholder="متن پیام خود را وارد کنید..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>فرمت متن (Markdown/HTML)</label>
+            <select id="msgParseMode">
+              <option value="">ساده</option>
+              <option value="Markdown">Markdown</option>
+              <option value="HTML">HTML</option>
+            </select>
+          </div>
+          <button class="btn btn-green" onclick="sendMessage()">📤 ارسال پیام</button>
+          <div class="result" id="msgResult"></div>
+        </div>
+      </div>
+
+      <!-- COMMANDS SECTION -->
+      <div class="section" id="commands">
+        <h2>📋 دستورات ربات</h2>
+        <div class="card">
+          <h3>تنظیم دستورات ربات</h3>
+          <div class="info-text">دستورات را به فرمت زیر وارد کنید (هر خط یک دستور):<br>
+          <code>command - توضیحات</code><br>مثال:<br>
+          <code>start - شروع کار با ربات</code><br>
+          <code>help - راهنمای استفاده</code></div>
+          <div class="form-group" style="margin-top:12px;">
+            <textarea id="commandsList" rows="8">start - شروع کار با ربات
+help - راهنمای استفاده
+about - درباره ما
+contact - تماس با ما</textarea>
+          </div>
+          <button class="btn btn-green" onclick="setCommands()">💾 ذخیره دستورات</button>
+          <button class="btn" onclick="getCommands()">📋 دریافت دستورات فعلی</button>
+          <button class="btn btn-red" onclick="deleteCommands()">🗑️ حذف همه دستورات</button>
+          <div class="result" id="commandsResult"></div>
+        </div>
+      </div>
+
+      <!-- UPDATES SECTION -->
+      <div class="section" id="updates">
+        <h2>📥 صندوق پیام‌ها</h2>
+        <div class="card">
+          <h3>پیام‌های دریافتی (Polling)</h3>
+          <button class="btn btn-green" onclick="startPolling()">▶️ شروع دریافت پیام‌ها</button>
+          <button class="btn btn-red" onclick="stopPolling()">⏹️ توقف</button>
+          <button class="btn" onclick="clearUpdates()">🧹 پاک کردن لیست</button>
+          <span id="pollingStatus" style="margin-right:15px;color:#a0a3b1;"></span>
+          <div class="updates-list" id="updatesList" style="margin-top:15px;">
+            <div class="info-text">برای دریافت پیام‌ها، روی «شروع» بزنید. پیام‌های جدید اینجا نمایش داده می‌شوند.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEBHOOK SECTION -->
+      <div class="section" id="webhook">
+        <h2>🔗 وب‌هوک</h2>
+        <div class="card">
+          <h3>تنظیم وب‌هوک (برای فعال بودن ۲۴ ساعته)</h3>
+          <div class="info-text">
+            ⚠️ GitHub Pages سرور دائمی نیست. برای فعال بودن ربات ۲۴ ساعته، باید وب‌هوک را به یک سرویس سرورلس متصل کنید.<br><br>
+            <b>پیشنهاد:</b> از <code>Cloudflare Workers</code> یا <code>Vercel</code> یا <code>Railway</code> استفاده کنید.<br>
+            آدرس وب‌هوک باید HTTPS باشد.
+          </div>
+          <div class="form-group" style="margin-top:15px;">
+            <label>آدرس وب‌هوک (HTTPS URL)</label>
+            <input type="text" id="webhookUrl" placeholder="https://your-worker.workers.dev/">
+          </div>
+          <button class="btn btn-green" onclick="setWebhook()">🔗 تنظیم وب‌هوک</button>
+          <button class="btn" onclick="getWebhookInfo()">ℹ️ اطلاعات وب‌هوک</button>
+          <button class="btn btn-red" onclick="deleteWebhook()">🗑️ حذف وب‌هوک</button>
+          <div class="result" id="webhookResult"></div>
+        </div>
+      </div>
+
+      <!-- MEDIA SECTION -->
+      <div class="section" id="media">
+        <h2>📷 ارسال مدیا</h2>
+        <div class="card">
+          <h3>ارسال عکس</h3>
+          <div class="form-group">
+            <label>شناسه چت</label>
+            <input type="text" id="photoChatId" placeholder="Chat ID">
+          </div>
+          <div class="form-group">
+            <label>آدرس عکس (URL)</label>
+            <input type="text" id="photoUrl" placeholder="https://example.com/image.jpg">
+          </div>
+          <div class="form-group">
+            <label>کپشن</label>
+            <input type="text" id="photoCaption" placeholder="کپشن عکس">
+          </div>
+          <button class="btn btn-green" onclick="sendPhoto()">📷 ارسال عکس</button>
+          <div class="result" id="photoResult"></div>
+        </div>
+        <div class="card">
+          <h3>ارسال سند (Document)</h3>
+          <div class="form-group">
+            <label>شناسه چت</label>
+            <input type="text" id="docChatId" placeholder="Chat ID">
+          </div>
+          <div class="form-group">
+            <label>آدرس سند (URL)</label>
+            <input type="text" id="docUrl" placeholder="https://example.com/file.pdf">
+          </div>
+          <div class="form-group">
+            <label>کپشن</label>
+            <input type="text" id="docCaption" placeholder="کپشن سند">
+          </div>
+          <button class="btn btn-green" onclick="sendDocument()">📎 ارسال سند</button>
+          <div class="result" id="docResult"></div>
+        </div>
+      </div>
+
+      <!-- GROUPS SECTION -->
+      <div class="section" id="groups">
+        <h2>👥 مدیریت گروه‌ها</h2>
+        <div class="card">
+          <h3>اطلاعات چت</h3>
+          <div class="form-group">
+            <label>شناسه چت یا نام کاربری کانال</label>
+            <input type="text" id="chatInfoId" placeholder="مثال: -100123456789 یا @channelname">
+          </div>
+          <button class="btn" onclick="getChatInfo()">📊 دریافت اطلاعات چت</button>
+          <div class="result" id="chatInfoResult"></div>
+        </div>
+        <div class="card">
+          <h3>مدیریت اعضا</h3>
+          <div class="form-group">
+            <label>شناسه چت گروه</label>
+            <input type="text" id="memberChatId" placeholder="Chat ID گروه">
+          </div>
+          <div class="form-group">
+            <label>شناسه کاربر</label>
+            <input type="text" id="memberUserId" placeholder="User ID">
+          </div>
+          <button class="btn btn-green" onclick="getChatMember()">👤 اطلاعات عضو</button>
+          <button class="btn btn-red" onclick="banChatMember()">🚫 مسدود کردن</button>
+          <button class="btn btn-orange" onclick="unbanChatMember()">✅ رفع مسدودیت</button>
+          <button class="btn btn-red" onclick="kickChatMember()">👢 اخراج</button>
+          <div class="result" id="memberResult"></div>
+        </div>
+        <div class="card">
+          <h3>تنظیمات گروه</h3>
+          <div class="form-group">
+            <label>شناسه چت</label>
+            <input type="text" id="setTitleChatId" placeholder="Chat ID">
+          </div>
+          <div class="form-group">
+            <label>عنوان جدید گروه</label>
+            <input type="text" id="newChatTitle" placeholder="عنوان جدید">
+          </div>
+          <button class="btn btn-orange" onclick="setChatTitle()">📝 تغییر عنوان</button>
+          <div class="result" id="titleResult"></div>
+        </div>
+      </div>
+
+      <!-- BROADCAST SECTION -->
+      <div class="section" id="broadcast">
+        <h2>📢 ارسال همگانی</h2>
+        <div class="card">
+          <h3>ارسال پیام به چند کاربر همزمان</h3>
+          <div class="info-text">
+            شناسه چت کاربران را با کاما جدا کنید. مثال: <code>123,456,789</code><br>
+            کاربرانی که با ربات چت کرده‌اند در بخش «صندوق پیام‌ها» نمایش داده می‌شوند.
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>لیست شناسه‌ها (با کاما جدا کنید)</label>
+            <input type="text" id="broadcastIds" placeholder="123,456,789">
+          </div>
+          <div class="form-group">
+            <label>متن پیام همگانی</label>
+            <textarea id="broadcastText" placeholder="متن پیام..."></textarea>
+          </div>
+          <button class="btn btn-green" onclick="broadcastMessage()">📢 ارسال همگانی</button>
+          <div class="result" id="broadcastResult"></div>
+        </div>
+      </div>
+
+      <!-- AUTO REPLY SECTION -->
+      <div class="section" id="auto">
+        <h2>🤖 پاسخ خودکار</h2>
+        <div class="card">
+          <h3>تنظیم پاسخ خودکار به پیام‌ها</h3>
+          <div class="info-text">
+            وقتی Polling روشن است، ربات به صورت خودکار به پیام‌ها پاسخ می‌دهد.<br>
+            برای هر کلمه کلیدی، یک پاسخ تنظیم کنید.
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>قوانین پاسخ خودکار (هر خط: کلمه=پاسخ)</label>
+            <textarea id="autoReplyRules" rows="6">سلام=سلام! چطور می‌تونم کمکت کنم؟
+خوبی=خوبم مرسی! تو چطوری؟
+/bot=این یک ربات تست است</textarea>
+          </div>
+          <button class="btn btn-green" onclick="saveAutoReply()">💾 ذخیره قوانین</button>
+          <div class="form-group" style="margin-top:15px;">
+            <label>پیام پیش‌فرض (وقتی کلمه‌ای پیدا نشد)</label>
+            <input type="text" id="defaultReply" value="پیام شما دریافت شد! به زودی پاسخ می‌دهیم.">
+          </div>
+          <button class="btn btn-green" onclick="saveDefaultReply()">💾 ذخیره پیش‌فرض</button>
+          <div class="result" id="autoResult"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <script>
-  const ball = document.getElementById('ball');
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-  let ballX = mouseX;
-  let ballY = mouseY;
-  const trails = [];
-  const maxTrails = 15;
+const PASSWORD = "A0098";
+let botToken = "";
+let pollingActive = false;
+let pollingOffset = 0;
+let pollingTimer = null;
+let knownChatIds = new Set();
 
-  // Update mouse position
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
+// LOGIN
+function checkPassword() {
+  const input = document.getElementById('passwordInput').value;
+  if (input === PASSWORD) {
+    sessionStorage.setItem('authenticated', 'true');
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainPanel').style.display = 'block';
+    initPanel();
+  } else {
+    document.getElementById('loginError').textContent = '❌ رمز اشتباه است!';
+  }
+}
 
-  // Touch support
-  document.addEventListener('touchmove', (e) => {
-    mouseX = e.touches[0].clientX;
-    mouseY = e.touches[0].clientY;
-  }, { passive: true });
+function logout() {
+  sessionStorage.removeItem('authenticated');
+  location.reload();
+}
 
-  function createTrail(x, y) {
-    const trail = document.createElement('div');
-    trail.className = 'trail';
-    trail.style.left = (x - 10) + 'px';
-    trail.style.top = (y - 10) + 'px';
-    document.body.appendChild(trail);
-    trails.push({ element: trail, opacity: 1 });
-    if (trails.length > maxTrails) {
-      const old = trails.shift();
-      old.element.remove();
+// INIT PANEL
+function initPanel() {
+  botToken = localStorage.getItem('tg_bot_token') || '';
+  document.getElementById('botToken').value = botToken;
+  
+  const savedRules = localStorage.getItem('auto_reply_rules');
+  if (savedRules) document.getElementById('autoReplyRules').value = savedRules;
+  
+  const savedDefault = localStorage.getItem('default_reply');
+  if (savedDefault) document.getElementById('defaultReply').value = savedDefault;
+  
+  if (botToken) loadBotInfo();
+}
+
+// NAVIGATION
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// API CALL
+async function tgApi(method, params = {}) {
+  if (!botToken) {
+    botToken = document.getElementById('botToken').value.trim();
+    if (!botToken) {
+      alert('ابتدا توکن ربات را وارد کنید!');
+      return null;
     }
   }
-
-  function animate() {
-    // Smooth follow with easing
-    ballX += (mouseX - ballX) * 0.15;
-    ballY += (mouseY - ballY) * 0.15;
-
-    ball.style.transform = `translate(${ballX - 25}px, ${ballY - 25}px)`;
-
-    // Create trail
-    const dx = mouseX - ballX;
-    const dy = mouseY - ballY;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist > 5) {
-      createTrail(ballX, ballY);
-    }
-
-    // Fade trails
-    trails.forEach((t, i) => {
-      t.opacity -= 0.04;
-      t.element.style.opacity = Math.max(0, t.opacity);
-      const scale = 1 - (trails.length - i) * 0.04;
-      t.element.style.transform = `scale(${Math.max(0.1, scale)})`;
+  const url = `https://api.telegram.org/bot${botToken}/${method}`;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
     });
-
-    // Remove fully faded trails
-    while (trails.length > 0 && trails[0].opacity <= 0) {
-      trails.shift().element.remove();
-    }
-
-    requestAnimationFrame(animate);
+    return await res.json();
+  } catch (e) {
+    return { ok: false, description: e.message };
   }
+}
 
-  // Click effect - ball grows
-  document.addEventListener('click', () => {
-    ball.style.transition = 'transform 0.2s ease';
-    ball.style.transform += ' scale(1.5)';
-    setTimeout(() => {
-      ball.style.transition = '';
-    }, 200);
-  });
+function showResult(elementId, data) {
+  const el = document.getElementById(elementId);
+  el.style.display = 'block';
+  el.textContent = JSON.stringify(data, null, 2);
+}
 
-  animate();
+// TOKEN
+function saveToken() {
+  botToken = document.getElementById('botToken').value.trim();
+  if (!botToken) { alert('توکن را وارد کنید!'); return; }
+  localStorage.setItem('tg_bot_token', botToken);
+  document.getElementById('settingsResult').style.display = 'block';
+  document.getElementById('settingsResult').textContent = '✅ توکن ذخیره شد!';
+  setTimeout(() => { document.getElementById('settingsResult').style.display = 'none'; }, 2000);
+  loadBotInfo();
+}
+
+// BOT INFO
+async function loadBotInfo() {
+  botToken = document.getElementById('botToken').value.trim();
+  if (!botToken) { alert('ابتدا توکن را وارد کنید!'); return; }
+  localStorage.setItem('tg_bot_token', botToken);
+  const res = await tgApi('getMe');
+  if (res.ok) {
+    const b = res.result;
+    document.getElementById('botStatusBadge').textContent = 'آنلاین';
+    document.getElementById('botStatusBadge').classList.remove('offline');
+    document.getElementById('botInfoDisplay').innerHTML = `
+      <div class="bot-info">
+        <div class="bot-info-row"><span class="bot-info-label">نام:</span><span class="bot-info-value">${b.first_name}</span></div>
+        <div class="bot-info-row"><span class="bot-info-label">نام کاربری:</span><span class="bot-info-value">@${b.username}</span></div>
+        <div class="bot-info-row"><span class="bot-info-label">شناسه:</span><span class="bot-info-value">${b.id}</span></div>
+        <div class="bot-info-row"><span class="bot-info-label">قابلیت پیوستن به گروه:</span><span class="bot-info-value">${b.can_join_groups ? '✅' : '❌'}</span></div>
+        <div class="bot-info-row"><span class="bot-info-label">خواندن همه پیام‌ها:</span><span class="bot-info-value">${b.can_read_all_group_messages ? '✅' : '❌'}</span></div>
+      </div>`;
+  } else {
+    document.getElementById('botStatusBadge').textContent = 'خطا';
+    document.getElementById('botStatusBadge').classList.add('offline');
+    showResult('infoResult', res);
+  }
+}
+
+async function setBotName() {
+  const name = document.getElementById('newBotName').value.trim();
+  if (!name) { alert('نام را وارد کنید!'); return; }
+  const res = await tgApi('setMyName', { name });
+  showResult('infoResult', res);
+}
+
+async function setBotDescription() {
+  const desc = document.getElementById('botDescription').value.trim();
+  const res = await tgApi('setMyDescription', { description: desc });
+  showResult('infoResult', res);
+}
+
+async function setBotAbout() {
+  const about = document.getElementById('botAbout').value.trim();
+  const res = await tgApi('setMyShortDescription', { short_description: about });
+  showResult('infoResult', res);
+}
+
+// MESSAGES
+async function sendMessage() {
+  const chatId = document.getElementById('msgChatId').value.trim();
+  const text = document.getElementById('msgText').value;
+  const parseMode = document.getElementById('msgParseMode').value;
+  if (!chatId || !text) { alert('شناسه و متن را وارد کنید!'); return; }
+  const params = { chat_id: chatId, text };
+  if (parseMode) params.parse_mode = parseMode;
+  const res = await tgApi('sendMessage', params);
+  showResult('msgResult', res);
+}
+
+// COMMANDS
+async function setCommands() {
+  const text = document.getElementById('commandsList').value.trim();
+  const lines = text.split('\n').filter(l => l.trim());
+  const commands = lines.map(line => {
+    const idx = line.indexOf(' - ');
+    if (idx === -1) return null;
+    return { command: line.substring(0, idx).trim(), description: line.substring(idx + 3).trim() };
+  }).filter(c => c);
+  const res = await tgApi('setMyCommands', { commands });
+  showResult('commandsResult', res);
+}
+
+async function getCommands() {
+  const res = await tgApi('getMyCommands');
+  showResult('commandsResult', res);
+}
+
+async function deleteCommands() {
+  if (!confirm('آیا مطمئن هستید؟')) return;
+  const res = await tgApi('deleteMyCommands');
+  showResult('commandsResult', res);
+}
+
+// POLLING
+async function startPolling() {
+  if (pollingActive) return;
+  if (!botToken) { alert('ابتدا توکن را وارد کنید!'); return; }
+  pollingActive = true;
+  document.getElementById('pollingStatus').textContent = '🔄 در حال دریافت...';
+  pollUpdates();
+}
+
+function stopPolling() {
+  pollingActive = false;
+  if (pollingTimer) clearTimeout(pollingTimer);
+  document.getElementById('pollingStatus').textContent = '⏹️ متوقف شد';
+}
+
+async function pollUpdates() {
+  if (!pollingActive) return;
+  const res = await tgApi('getUpdates', { offset: pollingOffset, timeout: 5 });
+  if (res.ok && res.result.length > 0) {
+    res.result.forEach(update => {
+      pollingOffset = update.update_id + 1;
+      displayUpdate(update);
+      handleAutoReply(update);
+    });
+  }
+  if (pollingActive) pollingTimer = setTimeout(pollUpdates, 1000);
+}
+
+function displayUpdate(update) {
+  const list = document.getElementById('updatesList');
+  if (list.querySelector('.info-text')) list.innerHTML = '';
+  const msg = update.message || update.callback_query;
+  if (!msg) return;
+  const from = msg.from ? `${msg.from.first_name} ${msg.from.last_name || ''} (@${msg.from.username || '-'})` : 'ناشناس';
+  const chatId = msg.chat ? msg.chat.id : '';
+  const text = msg.text || '[پیام غیرمتنی]';
+  knownChatIds.add(chatId);
+  
+  const div = document.createElement('div');
+  div.className = 'update-item';
+  div.innerHTML = `
+    <div class="from">${from} - ID: ${chatId}</div>
+    <div class="text">${text}</div>
+    <div class="actions">
+      <button class="btn btn-small" onclick="quickReply('${chatId}')">💬 پاسخ</button>
+      <button class="btn btn-small btn-green" onclick="copyId('${chatId}')">📋 کپی ID</button>
+    </div>`;
+  list.insertBefore(div, list.firstChild);
+}
+
+function quickReply(chatId) {
+  document.getElementById('msgChatId').value = chatId;
+  showSection('messages', document.querySelector('[onclick*="messages"]'));
+  document.getElementById('msgText').focus();
+}
+
+function copyId(id) {
+  navigator.clipboard.writeText(id);
+  alert('کپی شد: ' + id);
+}
+
+function clearUpdates() {
+  document.getElementById('updatesList').innerHTML = '<div class="info-text">لیست پاک شد.</div>';
+}
+
+// AUTO REPLY
+function saveAutoReply() {
+  localStorage.setItem('auto_reply_rules', document.getElementById('autoReplyRules').value);
+  document.getElementById('autoResult').style.display = 'block';
+  document.getElementById('autoResult').textContent = '✅ قوانین ذخیره شد!';
+  setTimeout(() => { document.getElementById('autoResult').style.display = 'none'; }, 2000);
+}
+
+function saveDefaultReply() {
+  localStorage.setItem('default_reply', document.getElementById('defaultReply').value);
+  document.getElementById('autoResult').style.display = 'block';
+  document.getElementById('autoResult').textContent = '✅ پیش‌فرض ذخیره شد!';
+  setTimeout(() => { document.getElementById('autoResult').style.display = 'none'; }, 2000);
+}
+
+async function handleAutoReply(update) {
+  const msg = update.message;
+  if (!msg || !msg.text) return;
+  const rules = localStorage.getItem('auto_reply_rules') || '';
+  const defaultReply = localStorage.getItem('default_reply') || 'پیام دریافت شد.';
+  let reply = defaultReply;
+  const lines = rules.split('\n');
+  for (const line of lines) {
+    const idx = line.indexOf('=');
+    if (idx === -1) continue;
+    const keyword = line.substring(0, idx).trim();
+    const answer = line.substring(idx + 1).trim();
+    if (msg.text.includes(keyword) || msg.text === keyword) {
+      reply = answer;
+      break;
+    }
+  }
+  await tgApi('sendMessage', { chat_id: msg.chat.id, text: reply });
+}
+
+// WEBHOOK
+async function setWebhook() {
+  const url = document.getElementById('webhookUrl').value.trim();
+  if (!url) { alert('آدرس را وارد کنید!'); return; }
+  const res = await tgApi('setWebhook', { url });
+  showResult('webhookResult', res);
+}
+
+async function getWebhookInfo() {
+  const res = await tgApi('getWebhookInfo');
+  showResult('webhookResult', res);
+}
+
+async function deleteWebhook() {
+  const res = await tgApi('deleteWebhook');
+  showResult('webhookResult', res);
+}
+
+// MEDIA
+async function sendPhoto() {
+  const chatId = document.getElementById('photoChatId').value.trim();
+  const photo = document.getElementById('photoUrl').value.trim();
+  const caption = document.getElementById('photoCaption').value.trim();
+  if (!chatId || !photo) { alert('شناسه و آدرس عکس را وارد کنید!'); return; }
+  const params = { chat_id: chatId, photo };
+  if (caption) params.caption = caption;
+  const res = await tgApi('sendPhoto', params);
+  showResult('photoResult', res);
+}
+
+async function sendDocument() {
+  const chatId = document.getElementById('docChatId').value.trim();
+  const doc = document.getElementById('docUrl').value.trim();
+  const caption = document.getElementById('docCaption').value.trim();
+  if (!chatId || !doc) { alert('شناسه و آدرس سند را وارد کنید!'); return; }
+  const params = { chat_id: chatId, document: doc };
+  if (caption) params.caption = caption;
+  const res = await tgApi('sendDocument', params);
+  showResult('docResult', res);
+}
+
+// GROUPS
+async function getChatInfo() {
+  const chatId = document.getElementById('chatInfoId').value.trim();
+  if (!chatId) { alert('شناسه را وارد کنید!'); return; }
+  const res = await tgApi('getChat', { chat_id: chatId });
+  showResult('chatInfoResult', res);
+}
+
+async function getChatMember() {
+  const chatId = document.getElementById('memberChatId').value.trim();
+  const userId = document.getElementById('memberUserId').value.trim();
+  const res = await tgApi('getChatMember', { chat_id: chatId, user_id: parseInt(userId) });
+  showResult('memberResult', res);
+}
+
+async function banChatMember() {
+  const chatId = document.getElementById('memberChatId').value.trim();
+  const userId = document.getElementById('memberUserId').value.trim();
+  const res = await tgApi('banChatMember', { chat_id: chatId, user_id: parseInt(userId) });
+  showResult('memberResult', res);
+}
+
+async function unbanChatMember() {
+  const chatId = document.getElementById('memberChatId').value.trim();
+  const userId = document.getElementById('memberUserId').value.trim();
+  const res = await tgApi('unbanChatMember', { chat_id: chatId, user_id: parseInt(userId) });
+  showResult('memberResult', res);
+}
+
+async function kickChatMember() {
+  const chatId = document.getElementById('memberChatId').value.trim();
+  const userId = document.getElementById('memberUserId').value.trim();
+  const res = await tgApi('kickChatMember', { chat_id: chatId, user_id: parseInt(userId) });
+  showResult('memberResult', res);
+}
+
+async function setChatTitle() {
+  const chatId = document.getElementById('setTitleChatId').value.trim();
+  const title = document.getElementById('newChatTitle').value.trim();
+  const res = await tgApi('setChatTitle', { chat_id: chatId, title });
+  showResult('titleResult', res);
+}
+
+// BROADCAST
+async function broadcastMessage() {
+  const ids = document.getElementById('broadcastIds').value.split(',').map(s => s.trim()).filter(s => s);
+  const text = document.getElementById('broadcastText').value;
+  if (!ids.length || !text) { alert('شناسه‌ها و متن را وارد کنید!'); return; }
+  const results = [];
+  for (const id of ids) {
+    const res = await tgApi('sendMessage', { chat_id: id, text });
+    results.push({ chat_id: id, success: res.ok, error: res.description });
+  }
+  showResult('broadcastResult', results);
+}
+
+// CHECK AUTH ON LOAD
+if (sessionStorage.getItem('authenticated') === 'true') {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainPanel').style.display = 'block';
+  initPanel();
+}
 </script>
 </body>
 </html>
